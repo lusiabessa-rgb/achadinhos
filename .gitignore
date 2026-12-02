@@ -9,3 +9,9 @@ publico/*/*-teste.html
 contas/*/tiktok-fila/
 contas/*/produtos-da-semana.txt
 CONSERTAR-*-resultado.txt
+
+# Documentos internos: nunca na internet (02/12)
+/*.md
+/*.cmd
+*.bak
+.claude/
