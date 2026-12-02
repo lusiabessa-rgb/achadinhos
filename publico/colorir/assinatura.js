@@ -17,7 +17,17 @@
   let aceite = null;
   let st = {};
   try { st = JSON.parse(localStorage.getItem("helena-assinatura")) || {}; } catch (e) {}
-  const salva = () => { try { localStorage.setItem("helena-assinatura", JSON.stringify(st)); } catch (e) {} };
+  // PORTEIRO (02/12): as imagens da assinatura (pasta p/) só saem do servidor para quem manda o passe. O passe vai num cookie,
+  // que o navegador anexa sozinho nos pedidos de imagem. Sem passe (ou vencido/cancelado) = "acesso negado".
+  const cookiePasse = () => {
+    try {
+      const seg = location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = st.passe
+        ? "helena_passe=" + encodeURIComponent(st.passe) + "; path=/; max-age=" + 35 * 86400 + "; SameSite=Lax" + seg
+        : "helena_passe=; path=/; max-age=0; SameSite=Lax" + seg;
+    } catch (e) {}
+  };
+  const salva = () => { try { localStorage.setItem("helena-assinatura", JSON.stringify(st)); } catch (e) {} cookiePasse(); };
   // TESTE GRÁTIS (16/11, pedido da dona para as mães dos alunos): link com ?teste=3dias (o antigo 7dias também vale, mas dá 3) libera tudo
   // por TESTE_DIAS dias a contar do 1º acesso neste aparelho; depois volta a ser a versão grátis (com o convite para assinar).
   const TESTE_DIAS = 3; // 16/11: ela mudou de 7 para 3 dias
@@ -200,6 +210,7 @@
       if (!e.ok) return ($("assMsg").textContent = e.msg || "Código errado.");
       st = { email, ok: true, conferido: Date.now(), passe: e.passe, aparelho: e.aparelho, aceite };
       salva();
+      if (window.baixarMidiaHelena) window.baixarMidiaHelena(); // baixa já as imagens da assinatura (porteiro)
       tudoLiberado();
     };
   }
@@ -287,6 +298,7 @@
   };
 
   // Os botões do início foram criados antes da trava: monta de novo.
+  cookiePasse(); // quem já tinha passe guardado: garante o cookie do porteiro
   montaInicio();
 
   // Assinante: confere de novo sempre que abrir com internet (se cancelou, trava).
