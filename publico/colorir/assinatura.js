@@ -5,8 +5,8 @@
   // ===== O que fica grátis (a Lusia decide; é só mudar os números) =====
   const GRATIS = { desenhos: 3, formas: 2, letras: 5, numeros: 3, quebra: 2 };
   // Jogo das Cores e Feira das Frutas ficam abertos. Vale Encantado e Sequência são da assinatura.
-  // Links de pagamento da Kiwify (produto "Colore com Helena", criado em 31/10)
-  const LINKS = { unico: "https://pay.kiwify.com.br/A5D0ex8" }; // 28/11: produto novo, PAGAMENTO ÚNICO R$ 19,90 (mentoria). Antigos (assinatura) desativados.
+  // Link de pagamento da Kiwify (produto novo, pagamento único R$ 19,90)
+  const LINKS = { unico: "https://pay.kiwify.com.br/A5D0ex8" }; // 02/12: pagamento ÚNICO de R$ 19,90 (decisão dela, 28/11); sem plano mensal nem anual
   // TRAVA FORTE (31/10): endereço do servidor (Google Apps Script, mini-app/trava/Codigo.gs).
   // Vazio = ainda não instalado: o app usa a lista antiga de e-mails (assinantes.json).
   const SERVIDOR = "https://script.google.com/macros/s/AKfycbylt4cbcJ9s2M_cmMI48UTH3LvC6yZRts-MnqSerCxDreYWhzdMZZR8_Wbc2nvFaEW-/exec";
@@ -23,7 +23,7 @@
   const TESTE_DIAS = 3; // 16/11: ela mudou de 7 para 3 dias
   try { if (/^(3|7)dias$/.test(new URLSearchParams(location.search).get("teste") || "") && !st.testeDesde) { st.testeDesde = Date.now(); localStorage.setItem("helena-assinatura", JSON.stringify(st)); } } catch (e) {}
   const emTeste = () => !!st.testeDesde && Date.now() - st.testeDesde < TESTE_DIAS * 864e5;
-  const assinante = () => (!!st.ok && Date.now() - (st.conferido || 0) < VALE_SEM_INTERNET); // 16/11: o teste NÃO entra aqui (só libera o quebra-cabeça)
+  const assinante = () => (!!st.ok && (!SERVIDOR || !!st.passe) && Date.now() - (st.conferido || 0) < VALE_SEM_INTERNET); // 16/11: o teste NÃO entra aqui (só libera o quebra-cabeça)
 
   async function hashDo(email) {
     const dados = new TextEncoder().encode(SAL + ":" + email.trim().toLowerCase());
@@ -33,6 +33,7 @@
 
   // Confere o e-mail na lista do site. Devolve true/false, ou null se estiver sem internet.
   async function confere(email) {
+    if (SERVIDOR) return null; // 02/12: com o servidor ligado, a lista aberta (assinantes.json) não libera mais ninguém
     try {
       const r = await fetch("assinantes.json?t=" + Date.now(), { cache: "no-store" });
       if (!r.ok) return null;
@@ -76,7 +77,7 @@
   function cadeado() {
     if (typeof calar === "function") calar();
     mostra(`<div style="font-size:52px">🔒</div>
-      <h2>Essa parte é da assinatura</h2>
+      <h2>Essa parte é da versão completa</h2>
       <p>Chame um adulto para liberar todos os desenhos, letras, números, quebra-cabeças e jogos.</p>
       <div class="botoes">
         <button class="btn verde" id="assAdulto">👩 Sou o adulto</button>
@@ -106,22 +107,21 @@
     mostra(`<div style="font-size:44px">⭐</div>
       <h2>Gostou? Libere tudo!</h2>
       <p>Todos os desenhos, letras de A a Z, números, formas, quebra-cabeças e jogos, com a Hora da pausa que você controla. Sem anúncio. Desenhos novos chegando sempre.</p>
-      <p style="font-size:22px;margin:0 0 4px"><b style="color:#2BA84A">R$ 19,90 · pagamento único</b></p>
-      <p style="font-size:13px;margin:0 0 12px">sem mensalidade e sem renovação<br>🛡️ 7 dias de garantia: se não gostar, devolvemos 100%</p>
+      <p style="margin:6px 0 4px"><span style="display:inline-block;background:#FFD93B;color:#111;font-size:30px;font-weight:800;padding:6px 18px;border-radius:14px;line-height:1.1">R$ 19,90<br><small style="font-size:15px;font-weight:700">pagamento único</small></span></p>
+      <p style="font-size:13px;margin:0 0 12px">sem mensalidade<br>🛡️ 7 dias de garantia: se não gostar, devolvemos 100%</p>
       <div class="botoes">
         <button class="btn verde" id="assQuero">Quero liberar tudo</button>
-        <button class="btn forte" id="assJa">Já sou assinante</button>
+        <button class="btn forte" id="assJa">Já comprei</button>
         <button class="btn" id="assFecha">Agora não</button>
       </div>`);
     $("assQuero").onclick = () => {
-      window.open(LINKS.unico, "_blank");
       mostra(`<h2>Quase lá!</h2>
         <p>Depois de pagar, volte aqui e toque em "Já comprei" com o mesmo e-mail da compra.</p>
         <div class="botoes">
-          <button class="btn forte" id="assJa2">Já comprei</button>
+          <button class="btn verde" id="assUnico">⭐ Quero liberar tudo</button>
           <button class="btn" id="assFecha">Voltar</button>
         </div>`);
-      $("assJa2").onclick = pedeEmail;
+      $("assUnico").onclick = () => window.open(LINKS.unico, "_blank");
       $("assFecha").onclick = fecha;
     };
     $("assJa").onclick = pedeEmail;
@@ -129,7 +129,7 @@
   }
 
   function pedeEmail() {
-    mostra(`<h2>Já sou assinante</h2>
+    mostra(`<h2>Já comprei</h2>
       <p>Digite o e-mail usado na compra.</p>
       <input id="assEmail" type="email" inputmode="email" autocomplete="email" placeholder="seu@email.com" value="${st.email || ""}">
       <label style="display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:14px;margin:12px 0 0;cursor:pointer">
@@ -153,7 +153,7 @@
       $("assMsg").textContent = "Conferindo...";
       const ok = await confere(email);
       if (ok === null) return ($("assMsg").textContent = "Sem internet agora. Tente de novo com internet.");
-      if (!ok) return ($("assMsg").textContent = "Não achei esse e-mail. Se acabou de assinar, espere alguns minutos.");
+      if (!ok) return ($("assMsg").textContent = "Não achei esse e-mail. Se acabou de comprar, espere alguns minutos.");
       st = { email, ok: true, conferido: Date.now(), aceite };
       salva();
       montaInicio();
@@ -237,7 +237,7 @@
       const b = document.createElement("button");
       b.className = "btn verde"; b.id = "pausaConvite";
       b.style.marginTop = "10px";
-      b.innerHTML = "⭐ Gostou? Libere tudo por R$ 19,90 (pagamento único)";
+      b.innerHTML = "⭐ Gostou? Libere tudo";
       b.onclick = () => portaoDoAdulto(); // abre POR CIMA do descanso: fechar volta para o bloqueio (a criança não escapa)
       $("pausaCaixa").appendChild(b);
     };
@@ -259,16 +259,24 @@
     cartao.className = "cartaoAssinatura";
     if (emTeste() && !st.ok) {
       const faltam = Math.max(1, Math.ceil((st.testeDesde + TESTE_DIAS * 864e5 - Date.now()) / 864e5));
-      cartao.innerHTML = `<span style="font-size:26px">🎁</span><p><b>Teste grátis</b><br>Quebra-cabeça liberado por mais ${faltam === 1 ? "1 dia" : faltam + " dias"}. Assine para abrir tudo.</p>
-        <button class="btn verde" id="assAbrir">Assinar</button>`;
+      cartao.innerHTML = `<span style="font-size:26px">🎁</span><p><b>Teste grátis</b><br>Quebra-cabeça liberado por mais ${faltam === 1 ? "1 dia" : faltam + " dias"}. Libere tudo quando quiser.</p>
+        <button class="btn verde" id="assAbrir">Liberar tudo</button>`;
       document.querySelectorAll(".secao.s-vale, .secao.s-seq").forEach(b => b.classList.add("trancado"));
     } else if (assinante()) {
       // 16/11: bônus de quem assina (decisão da dona) = Kit 30 Dias de Férias + Mini Kit de Natal (PDF em pasta com nome secreto)
       cartao.innerHTML = `<span style="font-size:26px">⭐</span><p><b>Assinante</b><br>Tudo liberado. Obrigada!</p>
-        <a class="btn verde" href="bonus-a288c7a2f776/kit-30-dias-e-natal.pdf" target="_blank" rel="noopener" download>🎁 Baixar meu bônus: Kit 30 Dias + Natal</a>`;
+        <button class="btn verde" id="assBonus">🎁 Baixar meu bônus: Kit 30 Dias + Natal</button>`;
+      // 02/12: o PDF NÃO fica mais no site. O link só chega depois que o servidor confere o passe da compra.
+      cartao.querySelector("#assBonus").onclick = async () => {
+        const b = cartao.querySelector("#assBonus"); b.disabled = true; b.textContent = "Buscando seu bônus…";
+        const r = st.passe ? await servidor({ acao: "bonus", passe: st.passe }) : null;
+        b.disabled = false; b.textContent = "🎁 Baixar meu bônus: Kit 30 Dias + Natal";
+        if (r && r.ok && r.url) window.open(r.url, "_blank");
+        else alert(r && r.ok ? "Seu bônus está sendo preparado. Volte aqui em alguns minutos." : "Não consegui conferir agora. Veja se está com internet e tente de novo.");
+      };
     } else {
-      cartao.innerHTML = `<span style="font-size:26px">🔒</span><p><b>Versão grátis</b><br>Parte do app liberada. Assine para abrir tudo.</p>
-        <button class="btn verde" id="assAbrir">Assinar</button>`;
+      cartao.innerHTML = `<p style="font-size:16px;line-height:1.3"><b style="color:#111">Desenvolve concentração, imaginação e criatividade, brincando com as cores!</b></p>
+        <button class="btn verde" id="assAbrir">Liberar tudo</button>`;
       document.querySelectorAll(".secao.s-vale, .secao.s-seq").forEach(b => b.classList.add("trancado"));
     }
     $("secoes").before(cartao);
