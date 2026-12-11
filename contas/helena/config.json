@@ -12,6 +12,19 @@
     "carrosselAPartirDas": 19,
     "tokenVenceEm": "2026-12-20",
     "carrosselComecaEm": "2026-11-17",
-    "reelsAtivo": true
+    "reelsAtivo": true,
+    "respostas": {
+      "ativo": true,
+      "todos": true,
+      "diasParaTras": 7,
+      "maxPorRodada": 30,
+      "mensagem": "Oi! 💖 Que alegria ter você por aqui! Eu sou a Professora Helena.\n\nSe você quer conhecer o app Colore com Helena (pintar, aprender e brincar, sem anúncio e sem mensalidade), é só entrar aqui:\nhttps://colorecomhelena.com.br/vendas\n\nQualquer dúvida é só responder esta mensagem! 🌈",
+      "respostaPublica": [
+        "Te mandei uma mensagem no direct! 💌",
+        "Enviei no seu direct, confere lá! 💖",
+        "Já está no seu direct! 🌈",
+        "Mandei um carinho no direct ✨"
+      ]
+    }
   }
 }

@@ -128,10 +128,12 @@ async function responder(conta, { simular = false, fetchFn = fetch, log = consol
       if (feitos[c.id]) continue;
       if (c.from && String(c.from.id) === String(userId)) continue; // comentário da própria conta
       if (Date.parse(c.timestamp) < desde) continue;
-      if (!pedeLink(c.text, cfg.palavras)) continue;
+      // "todos": true = responde qualquer comentário (conta educativa); senão só quem pediu o link
+      if (!cfg.todos && !pedeLink(c.text, cfg.palavras)) continue;
 
       const chave = chaveDoPost[post.id];
-      const texto = mensagem({ chave, dados: dadosDoDia(chave), vitrine });
+      // "mensagem": texto fixo da conta (ex.: Helena). Sem ele, monta a mensagem de achadinhos.
+      const texto = cfg.mensagem ? String(cfg.mensagem) : mensagem({ chave, dados: dadosDoDia(chave), vitrine });
       const publica = cfg.respostaPublica[respondidos % cfg.respostaPublica.length];
       if (simular) {
         log(`SIMULAÇÃO: responderia @${c.username || '?'} ("${c.text}")\n${texto.replace(/^/gm, '      ')}`);
