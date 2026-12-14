@@ -58,6 +58,10 @@
     .trancado { position: relative; opacity: .55; }
     .trancado::after { content: "🔒"; position: absolute; top: 6px; right: 8px; font-size: 18px; }
     .secao.trancado { opacity: .7; }
+    #valeCenarios button.trancado, .itemTurma.trancado { white-space: nowrap; }
+    #valeCenarios button.trancado::after { position: static; display: inline-block; margin-left: 4px; font-size: 14px; vertical-align: middle; }
+    .cartaoAssinatura { flex-wrap: wrap; }
+    .btnSair { flex-basis: 100%; display: block; margin: 8px auto 0; background: none; border: 0; color: #777; font-size: 13px; text-decoration: underline; padding: 6px; }
     .cartaoAssinatura { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 18px;
       padding: 12px 14px; margin: 0 0 14px; box-shadow: 0 2px 10px rgba(0,0,0,.07); }
     .cartaoAssinatura p { margin: 0; flex: 1; font-size: 14px; line-height: 1.35; }
@@ -278,6 +282,17 @@
       cartao.innerHTML = `<span style="font-size:26px">⭐</span><p><b>Assinante</b><br>Tudo liberado. Obrigada!</p>
         <button class="btn verde" id="assBonus">🎁 Baixar meu bônus: Kit 30 Dias + Natal</button>`;
       // 02/12: o PDF NÃO fica mais no site. O link só chega depois que o servidor confere o passe da compra.
+      // 13/12: sair deste aparelho = apaga passe, cookie e dados guardados no navegador (para celular emprestado ou app desinstalado)
+      const sair = document.createElement("button"); sair.className = "btnSair"; sair.textContent = "Sair deste aparelho (apagar meus dados)";
+      sair.onclick = async () => {
+        if (!confirm("Sair deste aparelho? Seu acesso e as estrelas guardadas aqui serão apagados. Para voltar, é só entrar de novo com seu e-mail.")) return;
+        try { Object.keys(localStorage).filter(k => k.startsWith("helena-")).forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); } catch (e) {}
+        st = {}; cookiePasse();
+        try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+        try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) {}
+        location.reload();
+      };
+      cartao.appendChild(sair);
       cartao.querySelector("#assBonus").onclick = async () => {
         const b = cartao.querySelector("#assBonus"); b.disabled = true; b.textContent = "Buscando seu bônus…";
         const r = st.passe ? await servidor({ acao: "bonus", passe: st.passe }) : null;
