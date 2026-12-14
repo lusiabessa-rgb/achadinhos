@@ -62,6 +62,11 @@
     #valeCenarios button.trancado::after { position: static; display: inline-block; margin-left: 4px; font-size: 14px; vertical-align: middle; }
     .cartaoAssinatura { flex-wrap: wrap; }
     .cartaoAssinatura #assBonus { white-space: normal; flex-basis: 100%; max-width: 100%; line-height: 1.25; }
+    .bannerInstalar { background: #FFF4D6; border: 2px solid #F7C531; border-radius: 18px; padding: 12px 14px; margin: 0 0 14px; color: #3a2e00; }
+    .bannerInstalar b { font-size: 16px; }
+    .bannerInstalar p { margin: 4px 0 8px; font-size: 14px; line-height: 1.35; }
+    .bannerInstalar .linhaBt { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .bannerInstalar .agoraNao { background: none; border: 0; color: #7a6a30; text-decoration: underline; font-size: 13px; padding: 6px; }
     .btnSair { flex-basis: 100%; display: block; margin: 8px auto 0; background: none; border: 0; color: #777; font-size: 13px; text-decoration: underline; padding: 6px; }
     .cartaoAssinatura { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 18px;
       padding: 12px 14px; margin: 0 0 14px; box-shadow: 0 2px 10px rgba(0,0,0,.07); }
@@ -309,8 +314,29 @@
     $("secoes").before(cartao);
     const velho = cartao.previousElementSibling;
     if (velho && velho.classList.contains("cartaoAssinatura")) velho.remove();
+    montaInstalar();
     const btn = $("assAbrir");
     if (btn) btn.onclick = () => portaoDoAdulto();
+  };
+
+  // 14/12: convite para colocar o app na tela inicial (quem abre só pelo navegador acha que "não baixou").
+  let pedidoInstalar = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedidoInstalar = e; montaInstalar(); });
+  window.addEventListener("appinstalled", () => { pedidoInstalar = null; document.querySelectorAll(".bannerInstalar").forEach(b => b.remove()); });
+  const jaInstalado = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  const montaInstalar = () => {
+    document.querySelectorAll(".bannerInstalar").forEach(b => b.remove());
+    if (jaInstalado()) return;
+    try { if (Date.now() - Number(localStorage.getItem("helena-instalar-agora-nao") || 0) < 3 * 864e5) return; } catch (e) {}
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const ban = document.createElement("div"); ban.className = "bannerInstalar";
+    ban.innerHTML = `<b>📲 Coloque o app na tela do celular</b>
+      <p>${pedidoInstalar ? "Assim o ícone da Helena fica no seu celular e abre direto, sem digitar o endereço." : ios ? "Toque no botão de compartilhar (quadradinho com seta) e depois em <b>Adicionar à Tela de Início</b>." : "Toque nos <b>3 pontinhos ⋮</b> do Chrome e depois em <b>Instalar app</b> (ou Adicionar à tela inicial)."}</p>
+      <div class="linhaBt">${pedidoInstalar ? '<button class="btn verde" id="instalarJa">Instalar agora</button>' : ""}<button class="agoraNao" id="instalarNao">Agora não</button></div>`;
+    const topo = $("secoes"); if (!topo) return; topo.before(ban);
+    const j = ban.querySelector("#instalarJa");
+    if (j) j.onclick = async () => { try { pedidoInstalar.prompt(); await pedidoInstalar.userChoice; } catch (e) {} pedidoInstalar = null; montaInstalar(); };
+    ban.querySelector("#instalarNao").onclick = () => { try { localStorage.setItem("helena-instalar-agora-nao", String(Date.now())); } catch (e) {} ban.remove(); };
   };
 
   // Os botões do início foram criados antes da trava: monta de novo.
