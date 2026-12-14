@@ -61,6 +61,7 @@
     #valeCenarios button.trancado, .itemTurma.trancado { white-space: nowrap; }
     #valeCenarios button.trancado::after { position: static; display: inline-block; margin-left: 4px; font-size: 14px; vertical-align: middle; }
     .cartaoAssinatura { flex-wrap: wrap; }
+    .cartaoAssinatura #assBonus { white-space: normal; flex-basis: 100%; max-width: 100%; line-height: 1.25; }
     .btnSair { flex-basis: 100%; display: block; margin: 8px auto 0; background: none; border: 0; color: #777; font-size: 13px; text-decoration: underline; padding: 6px; }
     .cartaoAssinatura { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 18px;
       padding: 12px 14px; margin: 0 0 14px; box-shadow: 0 2px 10px rgba(0,0,0,.07); }
