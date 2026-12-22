@@ -284,9 +284,9 @@
         <button class="btn verde" id="assAbrir">Liberar tudo</button>`;
       document.querySelectorAll(".secao.s-vale, .secao.s-seq").forEach(b => b.classList.add("trancado"));
     } else if (assinante()) {
-      // 16/11: bônus de quem assina (decisão da dona) = Kit 30 Dias de Férias + Mini Kit de Natal (PDF em pasta com nome secreto)
+      // 22/12: bônus = guia Pequenas Descobertas + quadro Combinados (área de membros Kiwify). Kit 30 Dias = order bump pago.
       cartao.innerHTML = `<span style="font-size:26px">⭐</span><p><b>Assinante</b><br>Tudo liberado. Obrigada!</p>
-        <button class="btn verde" id="assBonus">🎁 Baixar meu bônus: Kit 30 Dias + Natal</button>`;
+        <button class="btn verde" id="assBonus">🎁 Meus bônus: guia + quadro</button>`;
       // 02/12: o PDF NÃO fica mais no site. O link só chega depois que o servidor confere o passe da compra.
       // 13/12: sair deste aparelho = apaga passe, cookie e dados guardados no navegador (para celular emprestado ou app desinstalado)
       const sair = document.createElement("button"); sair.className = "btnSair"; sair.textContent = "Sair deste aparelho (apagar meus dados)";
@@ -299,13 +299,8 @@
         location.reload();
       };
       cartao.appendChild(sair);
-      cartao.querySelector("#assBonus").onclick = async () => {
-        const b = cartao.querySelector("#assBonus"); b.disabled = true; b.textContent = "Buscando seu bônus…";
-        const r = st.passe ? await servidor({ acao: "bonus", passe: st.passe }) : null;
-        b.disabled = false; b.textContent = "🎁 Baixar meu bônus: Kit 30 Dias + Natal";
-        if (r && r.ok && r.url) window.open(r.url, "_blank");
-        else alert(r && r.ok ? "Seu bônus está sendo preparado. Volte aqui em alguns minutos." : "Não consegui conferir agora. Veja se está com internet e tente de novo.");
-      };
+      // 22/12: Kit 30 Dias virou ORDER BUMP pago (decisão dela 28/11). Os bônus grátis (guia + quadro) ficam na área de membros da Kiwify.
+      cartao.querySelector("#assBonus").onclick = () => window.open("https://members.kiwify.com/", "_blank");
     } else {
       cartao.innerHTML = `<p style="font-size:16px;line-height:1.3"><b style="color:#111">Desenvolve concentração, imaginação e criatividade, brincando com as cores!</b></p>
         <button class="btn verde" id="assAbrir">Liberar tudo</button>`;
